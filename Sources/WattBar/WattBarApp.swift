@@ -46,11 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onCopyJSON: { [weak self] in self?.copySnapshotJSON() },
             onQuit: { NSApplication.shared.terminate(nil) }
         )
-        let hostingController = NSHostingController(rootView: rootView)
-        hostingController.sizingOptions = []
-        hostingController.preferredContentSize = popoverSize
-        hostingController.view.frame = NSRect(origin: .zero, size: popoverSize)
-        popover.contentViewController = hostingController
+        popover.contentViewController = PopoverContainerViewController(
+            rootView: rootView,
+            fixedSize: popoverSize
+        )
 
         monitor.onStatusChange = { [weak self] in
             self?.updateStatusBarButton()
@@ -117,9 +116,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(sender)
         } else {
-            monitor.refreshNow()
+            popover.contentSize = NSSize(width: 368, height: 530)
             popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
+            if let vc = popover.contentViewController {
+                vc.view.needsLayout = true
+                vc.view.layoutSubtreeIfNeeded()
+                vc.view.window?.makeKey()
+            }
+            monitor.refreshNow()
         }
     }
 
@@ -172,6 +176,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let json = WattBarFormatters.exportJSON(snapshot: monitor.snapshot)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(json, forType: .string)
+    }
+}
+
+@MainActor
+final class PopoverContainerViewController<Content: View>: NSViewController {
+    private let hostingView: NSHostingView<Content>
+    private let fixedSize: NSSize
+
+    init(rootView: Content, fixedSize: NSSize) {
+        self.hostingView = NSHostingView(rootView: rootView)
+        self.fixedSize = fixedSize
+        super.init(nibName: nil, bundle: nil)
+        self.preferredContentSize = fixedSize
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func loadView() {
+        let container = NSView(frame: NSRect(origin: .zero, size: fixedSize))
+        container.translatesAutoresizingMaskIntoConstraints = true
+        container.autoresizingMask = [.width, .height]
+
+        hostingView.sizingOptions = []
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(hostingView)
+
+        NSLayoutConstraint.activate([
+            hostingView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            hostingView.topAnchor.constraint(equalTo: container.topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        ])
+
+        self.view = container
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        preferredContentSize = fixedSize
+        view.needsLayout = true
+        view.layoutSubtreeIfNeeded()
     }
 }
 

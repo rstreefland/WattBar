@@ -111,7 +111,6 @@ public final class PowerMonitor {
         restartTimer()
         installIOKitPowerCallback()
         installSystemObservers()
-        refreshNow()
     }
 
     public func stop() {

@@ -6,7 +6,7 @@ A lightweight native macOS menu bar app written in Swift & SwiftUI that monitors
 
 No build tools required — download the latest pre-built release from [GitHub Releases](https://github.com/rstreefland/WattBar/releases/latest):
 
-1. Download **`WattBar-1.0.0-arm64.dmg`** (or **`WattBar-1.0.0-arm64.zip`**) from the [latest release](https://github.com/rstreefland/WattBar/releases/latest).
+1. Download **`WattBar-1.0.1-arm64.dmg`** (or **`WattBar-1.0.1-arm64.zip`**) from the [latest release](https://github.com/rstreefland/WattBar/releases/latest).
 2. Open the `.dmg` and drag **WattBar.app** into **Applications**.
 3. Launch **WattBar** from Applications.
 
@@ -47,7 +47,7 @@ swift test
 open dist/WattBar.app
 
 # Package .dmg and .zip release artifacts
-./Scripts/package_release.sh 1.0.0
+./Scripts/package_release.sh 1.0.1
 ```
 
 ## License

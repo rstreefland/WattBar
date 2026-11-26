@@ -94,6 +94,7 @@ struct PowerChartView: View {
                                     .font(.system(size: 9.5))
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
+                                    .frame(width: 32, alignment: .trailing)
                             }
                         }
                     }

@@ -45,20 +45,18 @@ struct PopoverRootView: View {
                 )
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 12) {
                         heroPowerCard
                         if snap.isDrainingWhilePluggedIn {
                             netDrainWarningBanner
                         }
                         powerFlowBar
 
-                        Picker("Section", selection: $uiState.selectedTab) {
-                            ForEach(PopoverTab.allCases) { tab in
-                                Text(tab.rawValue).tag(tab)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
+                        SegmentedControl(
+                            items: PopoverTab.allCases,
+                            selection: $uiState.selectedTab,
+                            title: { $0.rawValue }
+                        )
 
                         switch uiState.selectedTab {
                         case .overview:
@@ -69,14 +67,13 @@ struct PopoverRootView: View {
                             BatteryHealthTabView(monitor: monitor)
                         }
                     }
-                    .frame(width: 340, alignment: .topLeading)
                     .padding(14)
+                    .frame(width: 368, alignment: .topLeading)
                 }
-                .frame(width: 368)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: 368, height: 530)
-        .background(.ultraThinMaterial)
+        .frame(width: 368, height: 530, alignment: .topLeading)
     }
 
     // MARK: - Header
@@ -395,5 +392,41 @@ struct PopoverRootView: View {
             try? await Task.sleep(for: .seconds(1.8))
             state.copiedFeedback = false
         }
+    }
+}
+
+/// Pure SwiftUI segmented control that lays out immediately at full width without NSSegmentedControl wiggle.
+struct SegmentedControl<Item: Hashable>: View {
+    let items: [Item]
+    @Binding var selection: Item
+    let title: (Item) -> String
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(items, id: \.self) { item in
+                let isSelected = item == selection
+                Button {
+                    selection = item
+                } label: {
+                    Text(title(item))
+                        .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
+                        .foregroundStyle(isSelected ? .primary : .secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(isSelected ? Color.primary.opacity(0.14) : Color.clear)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(0.06))
+        )
     }
 }

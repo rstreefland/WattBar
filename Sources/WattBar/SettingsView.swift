@@ -54,13 +54,11 @@ struct SettingsView: View {
                             Text("Temperature")
                                 .font(.system(size: 12))
                             Spacer()
-                            Picker("Temp Unit", selection: $monitor.temperatureUnit) {
-                                ForEach(TemperatureUnit.allCases) { unit in
-                                    Text(unit.symbol).tag(unit)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .labelsHidden()
+                            SegmentedControl(
+                                items: TemperatureUnit.allCases,
+                                selection: $monitor.temperatureUnit,
+                                title: { $0.symbol }
+                            )
                             .frame(width: 100)
                         }
 
@@ -68,13 +66,13 @@ struct SettingsView: View {
                             Text("Refresh Interval")
                                 .font(.system(size: 12))
                             Spacer()
-                            Picker("Interval", selection: $monitor.refreshInterval) {
-                                ForEach(intervals, id: \.1) { item in
-                                    Text(item.0).tag(item.1)
+                            SegmentedControl(
+                                items: intervals.map(\.1),
+                                selection: $monitor.refreshInterval,
+                                title: { val in
+                                    intervals.first(where: { $0.1 == val })?.0 ?? "\(Int(val))s"
                                 }
-                            }
-                            .pickerStyle(.segmented)
-                            .labelsHidden()
+                            )
                             .frame(width: 165)
                         }
                     }
@@ -140,9 +138,9 @@ struct SettingsView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
-            .frame(width: 340, alignment: .topLeading)
             .padding(14)
+            .frame(width: 368, alignment: .topLeading)
         }
-        .frame(width: 368)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
