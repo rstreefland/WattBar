@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hostingController = NSHostingController(rootView: rootView)
         hostingController.sizingOptions = []
         hostingController.preferredContentSize = popoverSize
+        hostingController.view.frame = NSRect(origin: .zero, size: popoverSize)
         popover.contentViewController = hostingController
 
         monitor.onStatusChange = { [weak self] in

@@ -261,6 +261,7 @@ struct BatteryHealthTabView: View {
                 }
             }
             .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.05))
             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
 

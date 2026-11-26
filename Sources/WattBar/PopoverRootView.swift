@@ -69,12 +69,13 @@ struct PopoverRootView: View {
                             BatteryHealthTabView(monitor: monitor)
                         }
                     }
+                    .frame(width: 340, alignment: .topLeading)
                     .padding(14)
-                    .frame(maxWidth: .infinity)
                 }
+                .frame(width: 368)
             }
         }
-        .frame(minWidth: 368, idealWidth: 368, maxWidth: 368, minHeight: 530, idealHeight: 530, maxHeight: 530)
+        .frame(width: 368, height: 530)
         .background(.ultraThinMaterial)
     }
 

@@ -140,8 +140,9 @@ struct SettingsView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
+            .frame(width: 340, alignment: .topLeading)
             .padding(14)
-            .frame(maxWidth: .infinity)
         }
+        .frame(width: 368)
     }
 }
